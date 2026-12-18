@@ -6,12 +6,13 @@
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>บัตรสมาชิก Homemax (TEST)</title>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
-<div class="test">ระบบทดสอบ · ใช้ข้อมูลสมมุติเท่านั้น (TEST – fake data only)</div>
-<header><h1>บัตรสมาชิก Homemax</h1><p>Member card</p></header>
+<div class="test">ระบบทดสอบ · ใช้ข้อมูลสมมุติเท่านั้น</div>
+<header><span class="brand">HOMEMAX</span></header>
 <main>
+  <h1 class="title">บัตรสมาชิก</h1>
   <section id="loading" data-view class="center"><div class="spin"></div><p>กำลังโหลด…</p></section>
   <section id="fatal" data-view hidden><div class="msg bad" id="fatalMsg"></div></section>
 
@@ -23,12 +24,13 @@
   <section id="card" data-view hidden>
     <div id="friendWarn"></div>
     <div class="member">
-      <div class="pts"><b id="points">0</b>คะแนน</div>
-      <span class="tier" id="tier">Member</span>
+      <div class="top"><span>MEMBER CARD</span><span class="tier" id="tier">Member</span></div>
       <div class="name" id="name"></div>
-      <div id="since"></div>
-      <div class="code" id="code"></div>
-      <small>รหัสสมาชิก · ใช้เป็นรหัสแนะนำเพื่อนได้</small>
+      <div class="sub" id="since"></div>
+      <div class="bottom">
+        <div><div class="code" id="code"></div><div class="sub">รหัสสมาชิก · ใช้แนะนำเพื่อนได้</div></div>
+        <div class="pts"><b id="points">0</b>คะแนน</div>
+      </div>
     </div>
 
     <div class="box">
@@ -60,8 +62,8 @@
 </main>
 
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-<script src="config.js?v=3"></script>
-<script src="common.js?v=3"></script>
-<script src="card.js?v=3"></script>
+<script src="config.js?v=4"></script>
+<script src="common.js?v=4"></script>
+<script src="card.js?v=4"></script>
 </body>
 </html>

@@ -6,12 +6,14 @@
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ลงทะเบียนรับประกัน Homemax (TEST)</title>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
-<div class="test">ระบบทดสอบ · ใช้ข้อมูลสมมุติเท่านั้น (TEST – fake data only)</div>
-<header><h1>ลงทะเบียนรับประกันสินค้า</h1><p>Warranty registration · Homemax Member</p></header>
+<div class="test">ระบบทดสอบ · ใช้ข้อมูลสมมุติเท่านั้น</div>
+<header><span class="brand">HOMEMAX</span></header>
 <main>
+  <h1 class="title">ลงทะเบียนรับประกัน</h1>
+  <p class="lead">กรอกข้อมูลครั้งเดียว รับสิทธิ์รับประกันและการแจ้งเตือนดูแลเครื่องทาง LINE</p>
   <section id="loading" data-view class="center"><div class="spin"></div><p>กำลังโหลด…</p></section>
 
   <section id="fatal" data-view hidden><div class="msg bad" id="fatalMsg"></div></section>
@@ -19,32 +21,32 @@
   <form id="form" data-view hidden novalidate>
     <div id="formMsg"></div>
     <div class="box">
-      <h2>ข้อมูลผู้ซื้อ <small class="hint">Buyer</small></h2>
+      <h2>ข้อมูลผู้ซื้อ</h2>
       <div class="row">
-        <div><label for="first_name">ชื่อ <small>First name</small></label><input id="first_name" autocomplete="given-name" required></div>
-        <div><label for="last_name">นามสกุล <small>Last name</small></label><input id="last_name" autocomplete="family-name" required></div>
+        <div><label for="first_name">ชื่อ</label><input id="first_name" autocomplete="given-name" required></div>
+        <div><label for="last_name">นามสกุล</label><input id="last_name" autocomplete="family-name" required></div>
       </div>
-      <label for="phone">เบอร์มือถือ <small>Mobile</small></label>
+      <label for="phone">เบอร์มือถือ</label>
       <input id="phone" type="tel" inputmode="numeric" maxlength="12" placeholder="08x-xxx-xxxx" autocomplete="tel" required>
-      <label for="email">อีเมล <small>(ไม่บังคับ · optional)</small></label>
+      <label for="email">อีเมล <small>(ไม่บังคับ)</small></label>
       <input id="email" type="email" autocomplete="email">
       <label for="birthday">วันเกิด <small>(ไม่บังคับ · ใช้ส่งคำอวยพร)</small></label>
       <input id="birthday" type="date">
     </div>
 
     <div class="box">
-      <h2>ข้อมูลสินค้า <small class="hint">Product</small></h2>
-      <label for="product_model">รุ่นเก้าอี้นวด <small>Model</small></label>
+      <h2>ข้อมูลสินค้า</h2>
+      <label for="product_model">รุ่นสินค้า</label>
       <select id="product_model" required></select>
       <label for="serial_no">หมายเลขเครื่อง (S/N) <small>ดูได้ที่ป้ายหลังเครื่อง</small></label>
       <input id="serial_no" autocapitalize="characters" required>
       <div class="row">
-        <div><label for="purchase_date">วันที่ซื้อ <small>Date</small></label><input id="purchase_date" type="date" required></div>
+        <div><label for="purchase_date">วันที่ซื้อ</label><input id="purchase_date" type="date" required></div>
         <div><label for="receipt_no">เลขใบเสร็จ <small>(ไม่บังคับ)</small></label><input id="receipt_no"></div>
       </div>
-      <label for="branch">สาขาที่ซื้อ <small>Branch</small></label>
+      <label for="branch">สาขาที่ซื้อ</label>
       <select id="branch" required></select>
-      <label for="referred_by">รหัสแนะนำเพื่อน <small>(ถ้ามี · referral code)</small></label>
+      <label for="referred_by">รหัสแนะนำเพื่อน <small>(ถ้ามี)</small></label>
       <input id="referred_by" autocapitalize="characters" placeholder="HMxxxxxx">
       <p class="hint" id="warrantyHint"></p>
     </div>
@@ -66,7 +68,8 @@
 
   <section id="done" data-view hidden class="center">
     <div class="box">
-      <h2>ลงทะเบียนเรียบร้อย ✅</h2>
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#8A1A12" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg>
+      <h2>ลงทะเบียนเรียบร้อย</h2>
       <p id="doneText"></p>
       <button class="btn" id="toCard" type="button">ดูบัตรสมาชิก</button>
       <button class="btn alt" id="close" type="button">ปิดหน้านี้</button>
@@ -87,8 +90,8 @@
 </div>
 
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-<script src="config.js?v=3"></script>
-<script src="common.js?v=3"></script>
-<script src="register.js?v=3"></script>
+<script src="config.js?v=4"></script>
+<script src="common.js?v=4"></script>
+<script src="register.js?v=4"></script>
 </body>
 </html>

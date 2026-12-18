@@ -5,8 +5,8 @@ window.HM_CONFIG = {
   // LIFF IDs from LINE Developers > LINE Login channel > LIFF tab
   LIFF_ID_REGISTER: '2013271963-WOdQDXm6',
   LIFF_ID_CARD: '2013271963-r50jvccd',
-  // Test lists (placeholders, copied from the demo). Edit freely.
+  // Branches: the 24 listed on homemaxmassage.com (checked 18 Dec 2026). Products are still test placeholders.
   PRODUCTS: ['HPM-101', 'HPM-105', 'DRS-7000', 'อื่น ๆ'],
-  BRANCHES: ['ไทวัสดุ บางบัวทอง', 'ไทวัสดุ เมืองเอก', 'ไทวัสดุ คลอง 4', 'ไทวัสดุ ชัยพฤกษ์', 'โฮมโปร ฟิวเจอร์ รังสิต', 'อื่น ๆ'],
+  BRANCHES: ["The Mall บางแค", "ไทวัสดุ สุขาภิบาล 3", "HomePro บางนา", "ไทวัสดุ บางนา", "Mega Home บ่อวิน", "Lotus's ศรีราชา", "ไทวัสดุ บางบัวทอง", "HomePro ชัยพฤกษ์", "HomePro แจ้งวัฒนะ", "ไทวัสดุ รัตนาธิเบศร์", "ไทวัสดุ เมืองเอก", "ไทวัสดุ คลอง 4", "ไทวัสดุ สมุทรปราการ", "HomePro นครปฐม", "ไทวัสดุ ถลาง", "ไทวัสดุ พัทยาใต้", "ไทวัสดุ ชัยพฤกษ์", "ไทวัสดุ พระราม 2", "Lotus's พระราม 2", "HomePro ฟิวเจอร์พาร์ครังสิต", "ไทวัสดุ คลองหลวง", "Big C นครปฐม", "Lotus's สามกอง", "Lotus's บางพลี", "อื่น ๆ"],
   WARRANTY_YEARS: 2
 };

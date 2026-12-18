@@ -37,7 +37,7 @@
     var bad = FIELDS.filter(function (k) { return $(k).required && !$(k).value.trim(); });
     var phone = $('phone').value.replace(/\D/g, '');
     if (phone && !/^0[689]\d{8}$/.test(phone)) bad.push('phone');
-    document.querySelectorAll('input,select').forEach(function (el) { el.style.borderColor = bad.indexOf(el.id) >= 0 ? 'var(--bad)' : ''; });
+    document.querySelectorAll('input,select').forEach(function (el) { el.style.borderColor = bad.indexOf(el.id) >= 0 ? 'var(--red)' : ''; el.style.borderWidth = bad.indexOf(el.id) >= 0 ? '2px' : ''; });
     if (bad.length || !$('consent_warranty').checked) {
       $('formMsg').innerHTML = '<div class="msg bad">กรุณาตรวจช่องที่เป็นสีแดง' + (bad.indexOf('phone') >= 0 ? ' (เบอร์มือถือ 10 หลัก ขึ้นต้น 06/08/09)' : '') + '</div>';
       window.scrollTo(0, 0); return;
