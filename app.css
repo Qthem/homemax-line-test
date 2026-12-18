@@ -135,3 +135,5 @@ a.banner,a.chip{text-decoration:none;color:inherit}
 a.chip{color:var(--red-dark)}
 .rw .lock{background:rgba(248,246,241,.92)}
 .sheet .rw .art{aspect-ratio:auto;height:150px}
+.btn svg{vertical-align:-6px;margin-right:6px}
+[hidden]{display:none!important}

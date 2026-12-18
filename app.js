@@ -25,6 +25,7 @@
     minus: '<path d="M5 12h14"/>',
     lock: '<rect x="5" y="10.5" width="14" height="9.5" rx="1.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
     globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 3.5 5.5 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.5-3.5-8.5s1-6 3.5-8.5z"/>',
+    qr: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z"/>',
     pin: '<path d="M12 20.5s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="9.5" r="2.3"/>'
   };
   function ic(n) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + I[n] + '</svg>'; }
@@ -225,7 +226,8 @@
       it('', 'share', 'ชวนเพื่อนเป็นสมาชิก', 'รหัสแนะนำ ' + esc(m.referral_code), 'share') + '</div>' +
       '<div class="list">' +
       it('', 'globe', 'เว็บไซต์ Homemax', '', 'site') +
-      it('', 'pin', 'สาขาใกล้คุณ', '', 'branches') + '</div>';
+      it('', 'pin', 'สาขาใกล้คุณ', '', 'branches') + '</div>' +
+      (B.is_staff ? '<div class="list">' + it('#staff', 'qr', 'สำหรับพนักงาน', 'สแกนให้คะแนน ใช้คูปอง ยกเลิกรายการ') + '</div>' : '');
     return h;
   }
 
@@ -251,12 +253,130 @@
       '<button class="btn" type="button" data-act="register">ลงทะเบียนเลย</button></div>';
   }
 
+  // ------------------------------------------------------------ staff screen (#staff, or ?view=staff)
+  // The server decides who is staff (verified LINE login + Staff sheet). This screen only shows the result.
+  var S = null, st = { mode: 'earn', m: null, res: null, coupon: null, cres: null, vres: null };
+  function staffReset() { st.m = null; st.res = null; st.coupon = null; st.cres = null; st.vres = null; }
+  function canScan() { try { return liff.isApiAvailable('scanCodeV2'); } catch (e) { return false; } }
+  function opts(list, sel) { return list.map(function (x) { return '<option' + (x === sel ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join(''); }
+  function finder(kind) {
+    var ph = kind === 'member' ? 'รหัสสมาชิก เช่น HM1234AB' + (S.phone_lookup ? ' หรือเบอร์โทร' : '') : 'รหัสคูปอง 10 หลัก';
+    return '<div class="box">' + (canScan()
+      ? '<button class="btn" type="button" data-act="sscan" data-k="' + kind + '">' + ic('qr') + ' สแกน QR ' + (kind === 'member' ? 'สมาชิก' : 'คูปอง') + '</button><p class="center-note" style="margin:12px 0 0">หรือพิมพ์รหัส</p>'
+      : '<p class="hint" style="margin:0 0 8px">เปิดหน้านี้ในแอป LINE บนมือถือเพื่อใช้กล้องสแกน หรือพิมพ์รหัสด้านล่าง</p>') +
+      '<div class="row2"><div><label for="sCode">' + (kind === 'member' ? 'รหัสสมาชิก' : 'รหัสคูปอง') + '</label><input id="sCode" autocomplete="off" autocapitalize="characters" placeholder="' + esc(ph) + '"></div>' +
+      '<button class="btn" type="button" data-act="' + (kind === 'member' ? 'slookup' : 'scheck') + '">ค้นหา</button></div></div>';
+  }
+  function whoCard(m) {
+    return '<div class="who"><span class="av">' + esc((m.name || '?').charAt(0)) + '</span><span class="mid"><b>คุณ' + esc(m.name) + '</b><br>' +
+      '<span class="t2" style="color:var(--mute);font-size:13px">' + esc(m.code) + ' · ' + esc(m.level) + ' · โทร ...' + esc(m.phone_last4) + '</span></span>' +
+      '<span style="margin-left:auto;text-align:right"><b style="color:var(--red);font-size:20px">' + n(m.points) + '</b><br><span class="t2" style="font-size:12px;color:var(--mute)">คะแนน</span></span></div>';
+  }
+  function scrStaff() {
+    var h = head('สำหรับพนักงาน', !!(B && B.member));
+    if (!S) { loadStaff(); return h + '<div class="boot"><div class="spin"></div></div>'; }
+    if (!S.active) return h + '<div class="box" style="text-align:center">' + ic('lock').replace('<svg', '<svg class="icon" style="color:var(--red)"') +
+      '<h2>บัญชีนี้ยังไม่ได้รับสิทธิ์พนักงาน</h2><p class="lead" style="margin:0">ส่งคำขอให้ผู้ดูแลแล้ว (' + esc(S.name) + ') เมื่อผู้ดูแลเปิดสิทธิ์ ให้ปิดแล้วเปิดหน้านี้ใหม่</p></div>';
+    h += '<div class="staffbar"><span>พนักงาน: ' + esc(S.name) + '</span><span>' + esc(S.branch || 'ยังไม่ระบุสาขา') + '</span></div>';
+    h += '<div class="filters" role="group" aria-label="งาน">' + [['earn', 'สะสมคะแนน'], ['coupon', 'ใช้คูปอง'], ['void', 'ยกเลิกรายการ']].map(function (x) {
+      return '<button type="button" data-act="smode" data-v="' + x[0] + '" aria-pressed="' + (st.mode === x[0]) + '">' + x[1] + '</button>';
+    }).join('') + '</div>';
+    if (st.mode === 'earn') {
+      if (st.res) {
+        var r = st.res;
+        return h + '<div class="box big-ok"><b>+' + n(r.points) + '</b>คะแนน ให้คุณ' + esc(r.member.name) + '<p class="center-note">คะแนนรวม ' + n(r.balance) + (r.level_up ? ' · เลื่อนเป็นระดับ ' + esc(r.level_up) : '') +
+          '<br>ลูกค้าได้รับข้อความแจ้งใน LINE</p></div><button class="btn" type="button" data-act="snext">ลูกค้าคนถัดไป</button>';
+      }
+      if (!st.m) return h + finder('member');
+      return h + whoCard(st.m) + '<div class="box"><h2>รายการซื้อ</h2>' +
+        '<label for="sLine">หมวดสินค้า</label><select id="sLine"><option value="">เลือกหมวดสินค้า</option>' + opts(S.product_lines, '') + '</select>' +
+        '<label for="sProd">รุ่นสินค้า <small>(ถ้ามี)</small></label><input id="sProd" autocomplete="off" maxlength="60">' +
+        '<label for="sAmt">ยอดซื้อ (บาท)</label><input id="sAmt" inputmode="decimal" autocomplete="off" placeholder="เช่น 49990">' +
+        '<label for="sRcpt">เลขที่ใบเสร็จ</label><input id="sRcpt" autocomplete="off" autocapitalize="characters" maxlength="40">' +
+        '<label for="sBranch">สาขา</label><select id="sBranch">' + opts(S.branches, S.branch) + '</select>' +
+        '<p class="hint" id="sHint"></p><button class="btn" type="button" data-act="searn">ให้คะแนน</button>' +
+        '<button class="btn alt" type="button" data-act="snext">ยกเลิก / เปลี่ยนลูกค้า</button></div>' +
+        (st.m.recent && st.m.recent.length ? '<p class="month">รายการล่าสุดของลูกค้า</p><div class="list">' + st.m.recent.map(function (x) {
+          return '<div class="item"><span class="mid"><span class="t1">' + esc(typeLabel(x)) + (x.receipt_no ? ' · ' + esc(x.receipt_no) : '') + '</span><br><span class="t2">' + d(x.time) + '</span></span>' +
+            '<span class="amt ' + (x.points >= 0 ? 'plus' : 'minus') + '">' + (x.points >= 0 ? '+' : '') + n(x.points) + '</span></div>';
+        }).join('') + '</div>' : '');
+    }
+    if (st.mode === 'coupon') {
+      if (st.cres) return h + '<div class="box big-ok"><b>ใช้แล้ว</b>' + esc(st.coupon.name) + '<p class="center-note">ของคุณ' + esc(st.coupon.member) + '</p></div><button class="btn" type="button" data-act="snext">คูปองถัดไป</button>';
+      if (!st.coupon) return h + finder('coupon');
+      var c = st.coupon, ok = c.status === 'issued' && !(c.expires_at && c.expires_at < today());
+      return h + '<div class="box"><h2>' + esc(c.name) + '</h2><dl><dt>รหัส</dt><dd>' + esc(c.code) + '</dd><dt>ของ</dt><dd>คุณ' + esc(c.member) + '</dd>' +
+        '<dt>ใช้ได้ถึง</dt><dd>' + d(c.expires_at) + '</dd><dt>สถานะ</dt><dd>' + (ok ? '<span class="badge ok">ใช้ได้</span>' : '<span class="badge bad">' + (c.status === 'used' ? 'ใช้แล้ว ' + d(c.used_at) : 'หมดอายุ') + '</span>') + '</dd></dl>' +
+        (ok ? '<button class="btn" type="button" data-act="suse">ยืนยันใช้คูปองนี้</button>' : '') + '<button class="btn alt" type="button" data-act="snext">คูปองอื่น</button></div>';
+    }
+    if (st.vres) return h + '<div class="box big-ok"><b>' + n(st.vres.points) + '</b>ยกเลิกคะแนนของคุณ' + esc(st.vres.member.name) + ' แล้ว<p class="center-note">คะแนนคงเหลือ ' + n(st.vres.balance) + '</p></div><button class="btn" type="button" data-act="snext">เสร็จ</button>';
+    return h + '<div class="box"><h2>ยกเลิกคะแนนของใบเสร็จ</h2><p class="hint" style="margin:0">ใช้เมื่อคืนสินค้าหรือกรอกผิด ระบบจะหักคะแนนออก และเก็บประวัติไว้ทั้งสองรายการ</p>' +
+      '<label for="sVR">เลขที่ใบเสร็จ</label><input id="sVR" autocomplete="off" autocapitalize="characters" maxlength="40">' +
+      '<label for="sWhy">เหตุผล</label><input id="sWhy" autocomplete="off" maxlength="100" placeholder="เช่น ลูกค้าคืนสินค้า">' +
+      '<button class="btn" type="button" data-act="svoid">ยกเลิกคะแนน</button></div>';
+  }
+  async function loadStaff() {
+    try { S = (await HM.call('staffWhoAmI')).staff; } catch (err) { S = { active: false, name: err.message }; }
+    if (route() === 'staff') render(true);
+  }
+  function val(id) { var el = $(id); return el ? el.value.trim() : ''; }
+  async function staffLookup(code) {
+    if (!code) throw new Error('กรุณาสแกนหรือพิมพ์รหัส');
+    st.m = (await HM.call('staffLookup', { code: code })).member; render(true);
+  }
+  async function couponCheck(code) {
+    if (!code) throw new Error('กรุณาสแกนหรือพิมพ์รหัส');
+    st.coupon = (await HM.call('staffCheckCoupon', { code: code })).coupon; render(true);
+  }
+  function staffClick(act, el) {
+    switch (act) {
+      case 'smode': st.mode = el.dataset.v; staffReset(); render(true); return true;
+      case 'snext': staffReset(); render(true); return true;
+      case 'sscan': busy(null, async function () {
+        var out = await liff.scanCodeV2(); var v = out && out.value ? String(out.value).trim() : '';
+        if (!v) return;
+        if (el.dataset.k === 'member') {
+          if (/^HMC:/i.test(v)) throw new Error('นี่คือ QR คูปอง ให้ไปที่แท็บ "ใช้คูปอง"');
+          await staffLookup(v);
+        } else {
+          if (/^HMM:/i.test(v)) throw new Error('นี่คือ QR สมาชิก ให้ไปที่แท็บ "สะสมคะแนน"');
+          await couponCheck(v);
+        }
+      }); return true;
+      case 'slookup': busy(el, function () { return staffLookup(val('sCode')); }); return true;
+      case 'scheck': busy(el, function () { return couponCheck(val('sCode')); }); return true;
+      case 'searn': {
+        var amt = val('sAmt').replace(/,/g, ''), data = { code: st.m.code, product_line: val('sLine'), product: val('sProd'), amount: amt, receipt_no: val('sRcpt'), branch: val('sBranch') };
+        if (!data.product_line) { toast('กรุณาเลือกหมวดสินค้า'); return true; }
+        if (!(Number(amt) > 0)) { toast('กรุณากรอกยอดซื้อ'); return true; }
+        if (!data.receipt_no) { toast('กรุณากรอกเลขที่ใบเสร็จ'); return true; }
+        if (el.dataset.armed !== '1') {
+          el.dataset.armed = '1'; el.textContent = 'แตะอีกครั้งเพื่อยืนยัน';
+          $('sHint').textContent = 'ยอด ฿' + n(amt) + ' · ใบเสร็จ ' + data.receipt_no + ' · ' + data.product_line;
+          return true;
+        }
+        busy(el, async function () { st.res = (await HM.call('staffEarn', data)).result; st.m = null; render(true); });
+        return true;
+      }
+      case 'suse': busy(el, async function () { await HM.call('staffUseCoupon', { code: st.coupon.code, branch: S.branch }); st.cres = true; render(true); }); return true;
+      case 'svoid': {
+        var rc = val('sVR');
+        if (!rc) { toast('กรุณากรอกเลขที่ใบเสร็จ'); return true; }
+        if (el.dataset.armed !== '1') { el.dataset.armed = '1'; el.textContent = 'แตะอีกครั้งเพื่อยืนยันยกเลิก ' + rc; return true; }
+        busy(el, async function () { st.vres = (await HM.call('staffVoid', { receipt_no: rc, reason: val('sWhy') })).result; render(true); });
+        return true;
+      }
+    }
+    return false;
+  }
+
   // ------------------------------------------------------------ router
-  var ROUTES = { home: scrHome, rewards: scrRewards, coupons: scrCoupons, menu: scrMenu, history: scrHistory, levels: scrLevels, inbox: scrInbox, profile: scrProfile };
-  var TAB_OF = { home: 'home', rewards: 'rewards', coupons: 'coupons', menu: 'menu', history: 'home', levels: 'home', inbox: 'menu', profile: 'menu' };
+  var ROUTES = { home: scrHome, rewards: scrRewards, coupons: scrCoupons, menu: scrMenu, history: scrHistory, levels: scrLevels, inbox: scrInbox, profile: scrProfile, staff: scrStaff };
+  var TAB_OF = { home: 'home', rewards: 'rewards', coupons: 'coupons', menu: 'menu', history: 'home', levels: 'home', inbox: 'menu', profile: 'menu', staff: 'menu' };
   function route() { var r = location.hash.slice(1); return ROUTES[r] ? r : 'home'; }
 
   function render(keepScroll) {
+    if (!B.member && route() === 'staff') { $('tabs').hidden = true; $('bell').hidden = true; view.innerHTML = scrStaff(); return; }
     if (!B.member) { $('tabs').hidden = true; $('bell').hidden = true; view.innerHTML = scrNotMember(); return; }
     var r = route(), y = window.scrollY;
     view.innerHTML = ROUTES[r]();
@@ -288,6 +408,7 @@
   document.addEventListener('click', function (e) {
     var el = e.target.closest('[data-act]'); if (!el) return;
     var act = el.dataset.act, id = el.dataset.id;
+    if (staffClick(act, el)) return;
     switch (act) {
       case 'closeSheet': closeSheet(); break;
       case 'back': if (history.length > 1) history.back(); else location.hash = 'home'; break;
@@ -316,6 +437,9 @@
       case 'share': share(el); break;
       case 'del': del(el); break;
     }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && e.target.id === 'sCode') { var b = document.querySelector('[data-act=slookup],[data-act=scheck]'); if (b) b.click(); }
   });
   $('bell').addEventListener('click', function () { location.hash = 'inbox'; });
   window.addEventListener('hashchange', function () { closeSheet(); render(); });
