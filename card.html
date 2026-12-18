@@ -5,65 +5,46 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.line-scdn.net; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://*.line.me https://*.line-scdn.net https://*.line-apps.com; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; frame-src https://*.line.me; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>บัตรสมาชิก Homemax (TEST)</title>
-<link rel="stylesheet" href="style.css?v=5">
+<meta name="theme-color" content="#8A1A12">
+<title>Homemax Member</title>
+<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="app.css?v=7">
 </head>
-<body>
+<body class="app">
 <div class="test">ระบบทดสอบ · ใช้ข้อมูลสมมุติเท่านั้น</div>
-<header><img class="brand" src="img/logo-header.png?v=6" alt="Homemax" width="133" height="32"></header>
-<main>
-  <h1 class="title">บัตรสมาชิก</h1>
-  <section id="loading" data-view class="center"><div class="spin"></div><p>กำลังโหลด…</p></section>
-  <section id="fatal" data-view hidden><div class="msg bad" id="fatalMsg"></div></section>
+<header class="bar">
+  <img class="brand" src="img/logo-header.png?v=6" alt="Homemax" width="133" height="32">
+  <button class="iconbtn" id="bell" type="button" aria-label="กล่องข้อความ" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>
+    <span class="dot" id="bellCount" hidden></span>
+  </button>
+</header>
 
-  <section id="notMember" data-view hidden class="center">
-    <div class="box"><h2>ยังไม่ได้เป็นสมาชิก</h2><p>ลงทะเบียนรับประกันสินค้าเพื่อรับบัตรสมาชิก</p>
-      <button class="btn" type="button" id="goRegister1">ลงทะเบียนรับประกัน</button></div>
-  </section>
-
-  <section id="card" data-view hidden>
-    <div id="friendWarn"></div>
-    <div class="member">
-      <div class="top"><span>MEMBER CARD</span><span class="tier" id="tier">Member</span></div>
-      <div class="name" id="name"></div>
-      <div class="sub" id="since"></div>
-      <div class="bottom">
-        <div><div class="code" id="code"></div><div class="sub">รหัสสมาชิก · ใช้แนะนำเพื่อนได้</div></div>
-        <div class="pts"><b id="points">0</b>คะแนน</div>
-      </div>
-    </div>
-
-    <div class="box">
-      <h2>การรับประกัน</h2>
-      <dl>
-        <dt>รุ่น</dt><dd id="model"></dd>
-        <dt>S/N</dt><dd id="serial"></dd>
-        <dt>วันที่ซื้อ</dt><dd id="pdate"></dd>
-        <dt>สาขา</dt><dd id="branch"></dd>
-        <dt>หมดประกัน</dt><dd id="wend"></dd>
-        <dt>ดูแลเครื่องรอบถัดไป</dt><dd id="maint"></dd>
-      </dl>
-    </div>
-
-    <div class="box">
-      <h2>แนะนำเพื่อน</h2>
-      <p class="hint">ส่งลิงก์นี้ให้เพื่อน รหัสของคุณจะถูกใส่ให้อัตโนมัติ (ระบบทดสอบยังไม่ให้คะแนนจริง)</p>
-      <button class="btn alt" type="button" id="share">แชร์ให้เพื่อนใน LINE</button>
-    </div>
-
-    <div class="box">
-      <h2>ความเป็นส่วนตัว</h2>
-      <label class="check"><input type="checkbox" id="mkt"><span>รับข่าวสาร โปรโมชัน และคำอวยพรวันเกิดทาง LINE</span></label>
-      <div id="mktMsg" class="hint"></div>
-      <button class="btn alt" type="button" id="goRegister2">แก้ไขข้อมูลของฉัน</button>
-      <button class="btn link" type="button" id="del">ลบข้อมูลของฉัน</button>
-    </div>
-  </section>
+<main id="view" aria-live="polite">
+  <div class="boot"><div class="spin"></div><p>กำลังโหลด…</p></div>
 </main>
 
+<nav class="tabs" id="tabs" hidden aria-label="เมนูหลัก">
+  <a href="#home" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V20h-5v-6h-6v6H4z"/></svg><span>หน้าแรก</span></a>
+  <a href="#rewards" data-tab="rewards"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="9" width="17" height="11" rx="1.5"/><path d="M2.5 9h19M12 9v11M12 9c-1.5-3-5-4.5-6-2.5S8.5 9 12 9zM12 9c1.5-3 5-4.5 6-2.5S15.5 9 12 9z"/></svg><span>แลกรางวัล</span></a>
+  <button type="button" class="qrtab" data-act="qr" aria-label="QR สมาชิกของฉัน"><span class="qrcircle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z"/></svg></span><span>QR ของฉัน</span></button>
+  <a href="#coupons" data-tab="coupons"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h15A1.5 1.5 0 0 1 21 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 16.5V14a2 2 0 0 0 0-4z"/><path d="M14.5 6v12" stroke-dasharray="2 2"/></svg><span>คูปอง</span></a>
+  <a href="#menu" data-tab="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><span>เมนู</span></a>
+</nav>
+
+<div class="sheet-wrap" id="sheet" hidden>
+  <div class="sheet-bg" data-act="closeSheet"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="grab"></div>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-<script src="config.js?v=5"></script>
-<script src="common.js?v=5"></script>
-<script src="card.js?v=5"></script>
+<script src="vendor/qrcode.min.js?v=7"></script>
+<script src="config.js?v=7"></script>
+<script src="common.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>
