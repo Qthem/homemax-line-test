@@ -3,8 +3,11 @@
 (function () {
   var C = window.HM_CONFIG, esc = HM.esc, $ = function (id) { return document.getElementById(id); };
   var regUrl = 'https://liff.line.me/' + C.LIFF_ID_REGISTER;
-  var B = null, ui = { cat: 'ทั้งหมด', ctab: 'ready', notFriend: false };
+  var cacheKey = '', B = null, ui = { cat: 'ทั้งหมด', ctab: 'ready', notFriend: false };
   var view = $('view');
+
+  // Last data is kept on this phone so the app opens instantly, then refreshes from the server.
+  function setB(x) { B = x; try { if (cacheKey) localStorage.setItem(cacheKey, JSON.stringify(x)); } catch (e) {} }
 
   // ------------------------------------------------------------ icons (stroke style, 24px)
   var I = {
@@ -26,6 +29,9 @@
     lock: '<rect x="5" y="10.5" width="14" height="9.5" rx="1.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
     globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 3.5 5.5 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.5-3.5-8.5s1-6 3.5-8.5z"/>',
     qr: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z"/>',
+    check: '<circle cx="12" cy="12" r="8"/><path d="M8.5 12.2l2.3 2.3 4.7-4.8"/>',
+    cal: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M8.5 14.5l2.2 2 4.8-4.5"/>',
+    coin: '<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.5c0-1 1-1.6 2.5-1.6s2.5.6 2.5 1.6-1 1.4-2.5 1.5-2.5.6-2.5 1.6 1 1.6 2.5 1.6 2.5-.6 2.5-1.6"/>',
     pin: '<path d="M12 20.5s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="9.5" r="2.3"/>'
   };
   function ic(n) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + I[n] + '</svg>'; }
@@ -72,10 +78,12 @@
     } else {
       h += '<div class="progress"><span style="width:100%"></span></div><div class="prow"><span>ยอดซื้อสะสม ฿' + n(B.lifetime_spend) + '</span><span>ระดับสูงสุดแล้ว</span></div>';
     }
-    h += '</section>';
-    if (ui.notFriend) h += '<div class="banner warn">' + ic('bell') + '<div><b>ยังไม่ได้เพิ่มเพื่อน</b>เพิ่ม Homemax เป็นเพื่อนเพื่อรับแจ้งเตือนคะแนนและการรับประกัน</div></div>';
+    h += levelArt(lv.color, 'pc-art') + '</section>';
+    if (B.expiring) h += '<a class="expline" href="#rewards">' + ic('clock') + n(B.expiring.points) + ' คะแนนจะหมดอายุ ' + d(B.expiring.date) + '</a>';
     if (B.birthday_month) h += '<div class="banner">' + ic('cake') + '<div><b>สุขสันต์เดือนเกิด</b>เดือนนี้ซื้อสินค้า รับคะแนน x' + esc(B.birthday_multiplier) + '</div></div>';
-    if (B.expiring) h += '<a class="banner warn" href="#rewards">' + ic('alert') + '<div><b>' + n(B.expiring.points) + ' คะแนนจะหมดอายุ ' + d(B.expiring.date) + '</b>แลกของรางวัลก่อนหมดอายุ</div></a>';
+    var ci = B.checkin;
+    if (ci && ci.enabled) h += '<a class="cicard" href="#checkin"><span class="ic">' + ic('cal') + (ci.done_today ? '' : '<i class="reddot"></i>') + '</span><span class="mid"><b>เช็คอินรายวัน</b><br><span class="t2">' +
+      (ci.done_today ? 'วันนี้เช็คอินแล้ว · ต่อเนื่อง ' + n(ci.streak) + ' วัน' : 'วันที่ ' + (ci.day + 1) + ' รับ +' + n(ci.next_points) + ' คะแนน') + '</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true">' + I.chev + '</svg></a>';
     h += '<nav class="qa" aria-label="ทางลัด">' +
       '<a href="#history"><span class="ic">' + ic('clock') + '</span>ประวัติคะแนน</a>' +
       '<a href="#levels"><span class="ic">' + ic('star') + '</span>ระดับสมาชิก</a>' +
@@ -85,11 +93,12 @@
     if (rec.length) {
       h += '<div class="sec-h"><h2>ของรางวัลแนะนำ</h2><a href="#rewards">ดูทั้งหมด</a></div><div class="rail">' + rec.map(rewardTile).join('') + '</div>';
     }
+    if (ui.notFriend) h += '<div class="banner warn" style="margin-top:16px">' + ic('bell') + '<div><b>ยังไม่ได้เพิ่มเพื่อน</b>เพิ่ม Homemax เป็นเพื่อนเพื่อรับแจ้งเตือนคะแนนและการรับประกัน</div></div>';
     return h;
   }
 
   function rewardTile(r) {
-    var art = r.image ? '<img src="' + esc(r.image) + '" alt="" loading="lazy">' : ic('gift');
+    var art = r.image ? '<img src="' + esc(r.image) + '" alt="" loading="lazy">' : rewardArt(r);
     var lock = r.locked ? '<span class="lock"><span>' + ic('lock') + 'สำหรับ ' + esc(r.min_level) + ' ขึ้นไป</span></span>' : '';
     var out = r.stock === 0 ? '<span class="lock"><span>หมดแล้ว</span></span>' : '';
     return '<button class="rw" type="button" data-act="reward" data-id="' + esc(r.id) + '"><span class="art">' + art + (lock || out) + '</span>' +
@@ -112,7 +121,7 @@
   function sheetReward(id, armed) {
     var r = B.rewards.filter(function (x) { return x.id === id; })[0]; if (!r) return;
     var short = B.points < r.points, can = !r.locked && !short && r.stock !== 0;
-    var h = '<div class="rw" style="cursor:default;margin-bottom:16px"><span class="art">' + (r.image ? '<img src="' + esc(r.image) + '" alt="">' : ic('gift')) + '</span></div>' +
+    var h = '<div class="rw" style="cursor:default;margin-bottom:16px"><span class="art">' + (r.image ? '<img src="' + esc(r.image) + '" alt="">' : rewardArt(r)) + '</span></div>' +
       '<h2 id="sheetTitle">' + esc(r.name) + '</h2><p class="center-note">' + n(r.points) + ' คะแนน' + (r.stock != null ? ' · เหลือ ' + n(r.stock) : '') + '</p>';
     if (r.description) h += '<p style="font-size:14px">' + esc(r.description) + '</p>';
     if (r.locked) h += '<div class="msg bad">ของรางวัลนี้สำหรับสมาชิกระดับ ' + esc(r.min_level) + ' ขึ้นไป</div>';
@@ -190,7 +199,7 @@
     h += '<p class="hello">ระดับคำนวณจากยอดซื้อสะสม ตอนนี้ <b>฿' + n(B.lifetime_spend) + '</b></p>';
     B.levels.forEach(function (l) {
       var me = l.level === cur;
-      h += '<section class="lv' + (me ? ' cur' : '') + '"><div class="hd"><span class="nm"><i style="background:' + safeColor(l.color) + '"></i>' + esc(l.level) + '</span>' +
+      h += '<section class="lv' + (me ? ' cur' : '') + '"><div class="hd"><span class="nm">' + levelArt(l.color, 'lv-art') + esc(l.level) + '</span>' +
         (me ? '<span class="badge cur">ระดับของคุณ</span>' : '<span class="min">ยอดซื้อ ฿' + n(l.min_spend) + '+</span>') + '</div>' +
         '<div class="min">รับคะแนน x' + esc(l.earn_multiplier) + '</div>' +
         (l.perks.length ? '<ul>' + l.perks.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>' : '') + '</section>';
@@ -251,6 +260,46 @@
     return '<div class="box" style="text-align:center;margin-top:24px">' + ic('user').replace('<svg', '<svg class="icon" style="color:var(--red)"') +
       '<h2>ยังไม่ได้เป็นสมาชิก</h2><p class="lead">ลงทะเบียนรับประกันสินค้า เพื่อเริ่มสะสมคะแนนและรับสิทธิพิเศษ</p>' +
       '<button class="btn" type="button" data-act="register">ลงทะเบียนเลย</button></div>';
+  }
+
+  // ------------------------------------------------------------ artwork (drawn in code: brand colours, no image files)
+  function rewardArt(r) {
+    var c = String(r.category || '') + ' ' + String(r.name || '');
+    var k = /ส่วนลด|%|บาท/.test(c) ? 'disc' : /บริการ|ตรวจ|ล้าง|ทำความสะอาด/.test(c) ? 'svc' : 'gift';
+    var bg = '<circle cx="78" cy="22" r="14" fill="#E9D3CF"/><circle cx="18" cy="70" r="9" fill="#E9D3CF"/><path d="M70 66l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff"/>';
+    var fg = k === 'disc'
+      ? '<g transform="rotate(-12 48 46)"><rect x="18" y="30" width="60" height="34" rx="6" fill="#8A1A12"/><circle cx="18" cy="47" r="6" fill="#F3E8E6"/><circle cx="78" cy="47" r="6" fill="#F3E8E6"/>' +
+        '<path d="M58 33v28" stroke="#F3E8E6" stroke-width="2" stroke-dasharray="3 3"/><text x="38" y="54" font-size="20" font-weight="700" fill="#fff" text-anchor="middle" font-family="Anuphan,sans-serif">%</text></g>'
+      : k === 'svc'
+      ? '<rect x="22" y="14" width="22" height="44" rx="10" fill="#8A1A12"/><rect x="26" y="44" width="34" height="14" rx="6" fill="#B5473C"/>' +
+        '<path d="M58 50l14 10a5 5 0 0 1-3 8H60z" fill="#760E01"/><rect x="24" y="58" width="40" height="5" rx="2.5" fill="#760E01"/><path d="M32 63l-4 10M56 63l4 10" stroke="#760E01" stroke-width="4" stroke-linecap="round"/>' +
+        '<circle cx="33" cy="26" r="3" fill="#F3E8E6"/><circle cx="33" cy="36" r="3" fill="#F3E8E6"/>'
+      : '<rect x="24" y="40" width="48" height="32" rx="4" fill="#8A1A12"/><rect x="20" y="32" width="56" height="12" rx="3" fill="#B5473C"/><rect x="44" y="32" width="8" height="40" fill="#F3E8E6"/>' +
+        '<path d="M48 32c-6-10-18-12-18-5s12 5 18 5zM48 32c6-10 18-12 18-5s-12 5-18 5z" fill="#760E01"/>';
+    return '<svg class="ill" viewBox="0 0 96 90" aria-hidden="true">' + bg + fg + '</svg>';
+  }
+  function levelArt(color, cls) {
+    var c = safeColor(color);
+    return '<svg class="ill ' + (cls || '') + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M22 4h20l-4 18H26z" fill="#760E01" opacity=".55"/>' +
+      '<circle cx="32" cy="38" r="20" fill="' + c + '"/><circle cx="32" cy="38" r="14" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/>' +
+      '<path d="M32 29l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2-4.5-4.4 6.2-.9z" fill="#fff"/></svg>';
+  }
+
+  // ------------------------------------------------------------ daily check-in
+  function scrCheckin() {
+    var ci = B.checkin || {}, h = head('เช็คอินรายวัน', true);
+    if (!ci.enabled) return h + empty('cal', 'ยังไม่เปิดการเช็คอิน');
+    h += '<div class="box" style="text-align:center"><p class="center-note" style="margin:0">เช็คอินทุกวัน รับคะแนนเพิ่ม · ขาดหนึ่งวันเริ่มนับวันที่ 1 ใหม่</p>' +
+      '<div class="streak"><b>' + n(ci.streak) + '</b> วันต่อเนื่อง</div><div class="cigrid">';
+    ci.plan.forEach(function (p, i) {
+      var done = i < ci.day, today = !ci.done_today && i === ci.day;
+      h += '<div class="ciday' + (done ? ' done' : '') + (today ? ' today' : '') + (i === ci.plan.length - 1 ? ' big' : '') + '"><span>วันที่ ' + (i + 1) + '</span>' +
+        ic(done ? 'check' : 'coin') + '<span>+' + n(p) + '</span></div>';
+    });
+    h += '</div>' + (ci.done_today
+      ? '<button class="btn" type="button" disabled>เช็คอินวันนี้แล้ว พรุ่งนี้มาใหม่</button>'
+      : '<button class="btn" type="button" data-act="checkin">เช็คอินวันนี้ (วันที่ ' + (ci.day + 1) + ') รับ +' + n(ci.next_points) + '</button>') + '</div>';
+    return h;
   }
 
   // ------------------------------------------------------------ staff screen (#staff, or ?view=staff)
@@ -371,8 +420,8 @@
   }
 
   // ------------------------------------------------------------ router
-  var ROUTES = { home: scrHome, rewards: scrRewards, coupons: scrCoupons, menu: scrMenu, history: scrHistory, levels: scrLevels, inbox: scrInbox, profile: scrProfile, staff: scrStaff };
-  var TAB_OF = { home: 'home', rewards: 'rewards', coupons: 'coupons', menu: 'menu', history: 'home', levels: 'home', inbox: 'menu', profile: 'menu', staff: 'menu' };
+  var ROUTES = { home: scrHome, rewards: scrRewards, coupons: scrCoupons, menu: scrMenu, history: scrHistory, levels: scrLevels, inbox: scrInbox, profile: scrProfile, staff: scrStaff, checkin: scrCheckin };
+  var TAB_OF = { home: 'home', rewards: 'rewards', coupons: 'coupons', menu: 'menu', history: 'home', levels: 'home', inbox: 'menu', profile: 'menu', staff: 'menu', checkin: 'home' };
   function route() { var r = location.hash.slice(1); return ROUTES[r] ? r : 'home'; }
 
   function render(keepScroll) {
@@ -417,7 +466,7 @@
       case 'redeemAsk': sheetReward(id, true); break;
       case 'redeemGo': busy(el, async function () {
         var r = B.rewards.filter(function (x) { return x.id === id; })[0];
-        B = (await HM.call('redeem', { reward_id: id })).app;
+        setB((await HM.call('redeem', { reward_id: id })).app);
         closeSheet(); ui.ctab = 'ready'; location.hash = 'coupons'; render();
         toast('แลก ' + (r ? r.name : 'ของรางวัล') + ' สำเร็จ');
       }); break;
@@ -427,10 +476,13 @@
       case 'msg': busy(null, async function () {
         var link = el.dataset.link;
         if (!el.classList.contains('unread')) { location.hash = ROUTES[link] ? link : 'home'; return; }
-        B = (await HM.call('markRead', { id: id })).app;
+        setB((await HM.call('markRead', { id: id })).app);
         if (ROUTES[link] && link !== 'inbox') location.hash = link; else render(true);
       }); break;
-      case 'readAll': busy(el, async function () { B = (await HM.call('markRead', { id: 'all' })).app; render(true); }); break;
+      case 'checkin': busy(el, async function () {
+        var out = await HM.call('checkin'); setB(out.app); render(true); toast('เช็คอินสำเร็จ +' + n(out.checkin_points) + ' คะแนน');
+      }); break;
+      case 'readAll': busy(el, async function () { setB((await HM.call('markRead', { id: 'all' })).app); render(true); }); break;
       case 'register': case 'edit': liff.openWindow({ url: regUrl }); break;
       case 'site': liff.openWindow({ url: 'https://www.homemaxmassage.com/', external: false }); break;
       case 'branches': liff.openWindow({ url: 'https://www.homemaxmassage.com/#branches', external: false }); break;
@@ -460,6 +512,7 @@
     el.disabled = true;
     try {
       await HM.call('deleteMyData');
+      try { localStorage.removeItem(cacheKey); } catch (e) {}
       $('tabs').hidden = true; $('bell').hidden = true;
       view.innerHTML = '<div class="box" style="text-align:center;margin-top:24px"><h2>ลบข้อมูลเรียบร้อยแล้ว</h2><p class="lead">หากต้องการเลิกรับข้อความ ให้บล็อกบัญชี LINE นี้ได้เลย</p></div>';
     } catch (err) { el.disabled = false; el.textContent = err.message; }
@@ -472,9 +525,13 @@
       var q = new URLSearchParams(location.search).get('view');
       if (q === 'qr') { if (!location.hash) history.replaceState(null, '', '#home'); }
       else if (q && ROUTES[q] && !location.hash) history.replaceState(null, '', '#' + q);
-      B = (await HM.call('app')).app;
-      render();
-      if (q === 'qr' && B.member) sheetQR();
+      try { var tok = liff.getDecodedIDToken(); cacheKey = tok && tok.sub ? 'hm_app_' + tok.sub : ''; } catch (e) {}
+      var cached = null;
+      try { cached = cacheKey && JSON.parse(localStorage.getItem(cacheKey) || 'null'); } catch (e) {}
+      if (cached && cached.member) { B = cached; render(); if (q === 'qr') sheetQR(); }
+      setB((await HM.call('app')).app);
+      if (!cached || !cached.member) { render(); if (q === 'qr' && B.member) sheetQR(); }
+      else if ($('sheet').hidden && !(document.activeElement && document.activeElement.matches('input,select'))) render(true);
       try { var f = await liff.getFriendship(); if (!f.friendFlag) { ui.notFriend = true; if (route() === 'home') render(true); } } catch (e) {}
     } catch (err) {
       view.innerHTML = '<div class="box" style="text-align:center;margin-top:24px"><h2>เปิดหน้าสมาชิกไม่สำเร็จ</h2><p class="lead">' + esc(err.message) + '</p>' +
