@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.line-scdn.net; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://*.line.me https://*.line-scdn.net https://*.line-apps.com; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; frame-src https://*.line.me; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>บัตรสมาชิก Homemax (TEST)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="test">ระบบทดสอบ · ใช้ข้อมูลสมมุติเท่านั้น (TEST – fake data only)</div>
+<header><h1>บัตรสมาชิก Homemax</h1><p>Member card</p></header>
+<main>
+  <section id="loading" data-view class="center"><div class="spin"></div><p>กำลังโหลด…</p></section>
+  <section id="fatal" data-view hidden><div class="msg bad" id="fatalMsg"></div></section>
+
+  <section id="notMember" data-view hidden class="center">
+    <div class="box"><h2>ยังไม่ได้เป็นสมาชิก</h2><p>ลงทะเบียนรับประกันสินค้าเพื่อรับบัตรสมาชิก</p>
+      <button class="btn" type="button" id="goRegister1">ลงทะเบียนรับประกัน</button></div>
+  </section>
+
+  <section id="card" data-view hidden>
+    <div id="friendWarn"></div>
+    <div class="member">
+      <div class="pts"><b id="points">0</b>คะแนน</div>
+      <span class="tier" id="tier">Member</span>
+      <div class="name" id="name"></div>
+      <div id="since"></div>
+      <div class="code" id="code"></div>
+      <small>รหัสสมาชิก · ใช้เป็นรหัสแนะนำเพื่อนได้</small>
+    </div>
+
+    <div class="box">
+      <h2>การรับประกัน</h2>
+      <dl>
+        <dt>รุ่น</dt><dd id="model"></dd>
+        <dt>S/N</dt><dd id="serial"></dd>
+        <dt>วันที่ซื้อ</dt><dd id="pdate"></dd>
+        <dt>สาขา</dt><dd id="branch"></dd>
+        <dt>หมดประกัน</dt><dd id="wend"></dd>
+        <dt>ดูแลเครื่องรอบถัดไป</dt><dd id="maint"></dd>
+      </dl>
+    </div>
+
+    <div class="box">
+      <h2>แนะนำเพื่อน</h2>
+      <p class="hint">ส่งลิงก์นี้ให้เพื่อน รหัสของคุณจะถูกใส่ให้อัตโนมัติ (ระบบทดสอบยังไม่ให้คะแนนจริง)</p>
+      <button class="btn alt" type="button" id="share">แชร์ให้เพื่อนใน LINE</button>
+    </div>
+
+    <div class="box">
+      <h2>ความเป็นส่วนตัว</h2>
+      <label class="check"><input type="checkbox" id="mkt"><span>รับข่าวสาร โปรโมชัน และคำอวยพรวันเกิดทาง LINE</span></label>
+      <div id="mktMsg" class="hint"></div>
+      <button class="btn alt" type="button" id="goRegister2">แก้ไขข้อมูลของฉัน</button>
+      <button class="btn link" type="button" id="del">ลบข้อมูลของฉัน</button>
+    </div>
+  </section>
+</main>
+
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script src="card.js"></script>
+</body>
+</html>

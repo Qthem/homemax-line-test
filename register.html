@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.line-scdn.net; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://*.line.me https://*.line-scdn.net https://*.line-apps.com; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; frame-src https://*.line.me; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ลงทะเบียนรับประกัน Homemax (TEST)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="test">ระบบทดสอบ · ใช้ข้อมูลสมมุติเท่านั้น (TEST – fake data only)</div>
+<header><h1>ลงทะเบียนรับประกันสินค้า</h1><p>Warranty registration · Homemax Member</p></header>
+<main>
+  <section id="loading" data-view class="center"><div class="spin"></div><p>กำลังโหลด…</p></section>
+
+  <section id="fatal" data-view hidden><div class="msg bad" id="fatalMsg"></div></section>
+
+  <form id="form" data-view hidden novalidate>
+    <div id="formMsg"></div>
+    <div class="box">
+      <h2>ข้อมูลผู้ซื้อ <small class="hint">Buyer</small></h2>
+      <div class="row">
+        <div><label for="first_name">ชื่อ <small>First name</small></label><input id="first_name" autocomplete="given-name" required></div>
+        <div><label for="last_name">นามสกุล <small>Last name</small></label><input id="last_name" autocomplete="family-name" required></div>
+      </div>
+      <label for="phone">เบอร์มือถือ <small>Mobile</small></label>
+      <input id="phone" type="tel" inputmode="numeric" maxlength="12" placeholder="08x-xxx-xxxx" autocomplete="tel" required>
+      <label for="email">อีเมล <small>(ไม่บังคับ · optional)</small></label>
+      <input id="email" type="email" autocomplete="email">
+      <label for="birthday">วันเกิด <small>(ไม่บังคับ · ใช้ส่งคำอวยพร)</small></label>
+      <input id="birthday" type="date">
+    </div>
+
+    <div class="box">
+      <h2>ข้อมูลสินค้า <small class="hint">Product</small></h2>
+      <label for="product_model">รุ่นเก้าอี้นวด <small>Model</small></label>
+      <select id="product_model" required></select>
+      <label for="serial_no">หมายเลขเครื่อง (S/N) <small>ดูได้ที่ป้ายหลังเครื่อง</small></label>
+      <input id="serial_no" autocapitalize="characters" required>
+      <div class="row">
+        <div><label for="purchase_date">วันที่ซื้อ <small>Date</small></label><input id="purchase_date" type="date" required></div>
+        <div><label for="receipt_no">เลขใบเสร็จ <small>(ไม่บังคับ)</small></label><input id="receipt_no"></div>
+      </div>
+      <label for="branch">สาขาที่ซื้อ <small>Branch</small></label>
+      <select id="branch" required></select>
+      <label for="referred_by">รหัสแนะนำเพื่อน <small>(ถ้ามี · referral code)</small></label>
+      <input id="referred_by" autocapitalize="characters" placeholder="HMxxxxxx">
+      <p class="hint" id="warrantyHint"></p>
+    </div>
+
+    <div class="box">
+      <h2>ความยินยอม (PDPA)</h2>
+      <label class="check"><input type="checkbox" id="consent_warranty">
+        <span><b>(จำเป็น)</b> ข้าพเจ้ายินยอมให้ Homemax เก็บและใช้ชื่อ เบอร์โทร ข้อมูลสินค้า และ LINE ID ของข้าพเจ้า
+        เพื่อให้บริการรับประกัน แจ้งเตือนการรับประกันและการดูแลรักษาเครื่องผ่าน LINE</span></label>
+      <div class="err" id="consentErr" hidden>ต้องยอมรับข้อนี้จึงจะลงทะเบียนรับประกันได้</div>
+      <label class="check"><input type="checkbox" id="consent_marketing">
+        <span><b>(ไม่บังคับ)</b> ข้าพเจ้ายินยอมรับข่าวสาร โปรโมชัน และคำอวยพรวันเกิดจาก Homemax ผ่าน LINE
+        ยกเลิกได้ทุกเมื่อที่หน้าบัตรสมาชิก</span></label>
+      <p class="hint">อ่าน<a href="#" id="privacyLink">ประกาศความเป็นส่วนตัว</a> (ฉบับทดสอบ: ต้องให้ฝ่ายกฎหมายตรวจก่อนใช้จริง)</p>
+    </div>
+
+    <button class="btn" id="submit" type="submit">ลงทะเบียน</button>
+  </form>
+
+  <section id="done" data-view hidden class="center">
+    <div class="box">
+      <h2>ลงทะเบียนเรียบร้อย ✅</h2>
+      <p id="doneText"></p>
+      <button class="btn" id="toCard" type="button">ดูบัตรสมาชิก</button>
+      <button class="btn alt" id="close" type="button">ปิดหน้านี้</button>
+    </div>
+  </section>
+</main>
+
+<div id="privacy" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.5);padding:20px;overflow:auto">
+  <div class="box" style="max-width:520px;margin:40px auto">
+    <h2>ประกาศความเป็นส่วนตัว (ร่างทดสอบ)</h2>
+    <p>ข้อมูลที่เก็บ: ชื่อ เบอร์โทร อีเมล วันเกิด ข้อมูลสินค้า สาขา และ LINE user ID</p>
+    <p>วัตถุประสงค์: ให้บริการรับประกัน แจ้งเตือนการดูแลเครื่อง และ (หากยินยอม) ส่งข่าวสารและคำอวยพรวันเกิด</p>
+    <p>ระยะเวลาเก็บ: ตลอดระยะรับประกันและอีกไม่เกิน [ระบุ] ปี</p>
+    <p>สิทธิของท่าน: ขอดู แก้ไข ถอนความยินยอม หรือขอลบข้อมูลได้ที่หน้าบัตรสมาชิก หรือทักแชต LINE นี้</p>
+    <p class="hint">นี่เป็นข้อความตัวอย่างสำหรับระบบทดสอบเท่านั้น</p>
+    <button class="btn" type="button" id="privacyClose">ปิด</button>
+  </div>
+</div>
+
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script src="register.js"></script>
+</body>
+</html>
