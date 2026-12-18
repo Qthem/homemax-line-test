@@ -453,6 +453,21 @@
     try { await fn(); } catch (err) { toast(err.message); if (btn && btn.isConnected) { btn.disabled = false; btn.textContent = btn.dataset.label; } }
   }
 
+  function markLocal(id) {
+    B.inbox.forEach(function (x) { if (id === 'all' || x.id === id) x.read = true; });
+    B.unread = B.inbox.filter(function (x) { return !x.read; }).length;
+  }
+  function optimistic(apply, send) {
+    var before = JSON.stringify(B);
+    apply(); setB(B);
+    send().then(function (out) {
+      setB(out.app);
+      var r = route();
+      if ($('sheet').hidden && !(document.activeElement && document.activeElement.matches('input,select')) && (r === 'home' || r === 'checkin' || r === 'inbox')) render(true);
+      else { $('bellCount').hidden = !B.unread; $('bellCount').textContent = B.unread > 9 ? '9+' : B.unread; }
+    }).catch(function (err) { setB(JSON.parse(before)); render(true); toast(err.message); });
+  }
+
   // ------------------------------------------------------------ clicks
   document.addEventListener('click', function (e) {
     var el = e.target.closest('[data-act]'); if (!el) return;
@@ -473,16 +488,24 @@
       case 'cat': ui.cat = el.dataset.v; render(true); break;
       case 'ctab': ui.ctab = el.dataset.v; render(true); break;
       case 'coupon': sheetCoupon(id); break;
-      case 'msg': busy(null, async function () {
+      // Instant actions: the screen changes at once, the server confirms in the background,
+      // and the change is undone with a message if the server says no.
+      case 'msg': {
         var link = el.dataset.link;
-        if (!el.classList.contains('unread')) { location.hash = ROUTES[link] ? link : 'home'; return; }
-        setB((await HM.call('markRead', { id: id })).app);
+        if (el.classList.contains('unread')) optimistic(function () { markLocal(id); }, function () { return HM.call('markRead', { id: id }); });
         if (ROUTES[link] && link !== 'inbox') location.hash = link; else render(true);
-      }); break;
-      case 'checkin': busy(el, async function () {
-        var out = await HM.call('checkin'); setB(out.app); render(true); toast('เช็คอินสำเร็จ +' + n(out.checkin_points) + ' คะแนน');
-      }); break;
-      case 'readAll': busy(el, async function () { setB((await HM.call('markRead', { id: 'all' })).app); render(true); }); break;
+        break;
+      }
+      case 'readAll': optimistic(function () { markLocal('all'); }, function () { return HM.call('markRead', { id: 'all' }); }); render(true); break;
+      case 'checkin': {
+        var ci = B.checkin, pts = ci.next_points;
+        optimistic(function () {
+          B.points += pts; ci.done_today = true; ci.day += 1; ci.streak += 1; ci.next_points = 0;
+          B.history.unshift({ time: new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 19), type: 'checkin', points: pts, note: 'เช็คอินวันที่ ' + ci.day });
+        }, function () { return HM.call('checkin'); });
+        render(true); toast('เช็คอินสำเร็จ +' + n(pts) + ' คะแนน');
+        break;
+      }
       case 'register': case 'edit': liff.openWindow({ url: regUrl }); break;
       case 'site': liff.openWindow({ url: 'https://www.homemaxmassage.com/', external: false }); break;
       case 'branches': liff.openWindow({ url: 'https://www.homemaxmassage.com/#branches', external: false }); break;
